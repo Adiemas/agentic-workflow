@@ -2,7 +2,7 @@
 # hooks/pre-tool-use/enforce-rules.sh
 # PreToolUse hook for Edit|Write: injects coding rules based on file extension
 
-set -euo pipefail
+set -uo pipefail
 
 INPUT=$(cat)
 FILE_PATH=$(echo "$INPUT" | python -c "import sys,json; print(json.load(sys.stdin).get('tool_input',{}).get('file_path',''))" 2>/dev/null || echo "")

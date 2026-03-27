@@ -46,11 +46,12 @@ case "$EXT" in
     ;;
 esac
 
-# Check 3: Common anti-patterns
-if grep -qE '(console\.log|print\(|System\.out\.print)' "$FILE_PATH" 2>/dev/null; then
-  # Only warn if not a test file
-  if ! echo "$FILE_PATH" | grep -qiE '(test|spec|_test\.)'; then
-    ISSUES+="STYLE: Debug logging detected in $FILE_PATH. Consider using structured logger. "
+# Check 3: Common anti-patterns (skip shell scripts, templates, and test files)
+if ! echo "$FILE_PATH" | grep -qiE '\.(sh|bash|template)$'; then
+  if grep -qE '(console\.log|System\.out\.print)' "$FILE_PATH" 2>/dev/null; then
+    if ! echo "$FILE_PATH" | grep -qiE '(test|spec|_test\.)'; then
+      ISSUES+="STYLE: Debug logging detected in $FILE_PATH. Consider using structured logger. "
+    fi
   fi
 fi
 

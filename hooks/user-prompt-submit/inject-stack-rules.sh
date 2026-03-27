@@ -2,7 +2,7 @@
 # hooks/user-prompt-submit/inject-stack-rules.sh
 # UserPromptSubmit hook: analyzes prompt to inject relevant stack rules
 
-set -euo pipefail
+set -uo pipefail
 
 INPUT=$(cat)
 PROMPT=$(echo "$INPUT" | python -c "import sys,json; print(json.load(sys.stdin).get('prompt',''))" 2>/dev/null || echo "")

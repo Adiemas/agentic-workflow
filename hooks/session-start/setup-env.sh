@@ -2,7 +2,7 @@
 # hooks/session-start/setup-env.sh
 # SessionStart hook: sets up environment and injects project context
 
-set -euo pipefail
+set -uo pipefail
 
 # Detect available tech stacks
 STACKS=""

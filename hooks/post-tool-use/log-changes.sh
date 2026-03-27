@@ -2,7 +2,7 @@
 # hooks/post-tool-use/log-changes.sh
 # PostToolUse hook: logs all file modifications to agent run log
 
-set -euo pipefail
+set -uo pipefail
 
 INPUT=$(cat)
 TOOL_NAME=$(echo "$INPUT" | python -c "import sys,json; print(json.load(sys.stdin).get('tool_name',''))" 2>/dev/null || echo "")

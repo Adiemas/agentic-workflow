@@ -4,7 +4,7 @@
 # Input: JSON via stdin with tool_input.command
 # Output: JSON with hookSpecificOutput.permissionDecision
 
-set -euo pipefail
+set -uo pipefail
 
 INPUT=$(cat)
 COMMAND=$(echo "$INPUT" | python -c "import sys,json; print(json.load(sys.stdin).get('tool_input',{}).get('command',''))" 2>/dev/null || echo "")

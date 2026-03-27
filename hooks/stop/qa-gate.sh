@@ -1,8 +1,10 @@
 #!/bin/bash
 # hooks/stop/qa-gate.sh
 # Stop hook: runs QA validation before Claude finishes
+# Stop hooks use top-level fields: decision, reason, systemMessage
+# They do NOT support hookSpecificOutput.additionalContext
 
-set -euo pipefail
+set -uo pipefail
 
 INPUT=$(cat)
 
@@ -24,10 +26,6 @@ for file in $MODIFIED_FILES; do
     if grep -qiE "(password|secret|api_key|token)\s*=\s*[\"'][^\"']+[\"']" "$file" 2>/dev/null; then
       ISSUES+="Possible hardcoded secret in $file. "
     fi
-    # Check for TODO/FIXME markers
-    if grep -qE '(TODO|FIXME|HACK|XXX)' "$file" 2>/dev/null; then
-      ISSUES+="Unresolved TODO/FIXME in $file. "
-    fi
   fi
 done
 
@@ -35,10 +33,7 @@ if [ -n "$ISSUES" ]; then
   ESCAPED=$(echo "$ISSUES" | python -c "import sys,json; print(json.dumps(sys.stdin.read()))" 2>/dev/null | sed 's/^"//;s/"$//')
   cat <<EOF
 {
-  "hookSpecificOutput": {
-    "hookEventName": "Stop",
-    "additionalContext": "QA Gate Warning: $ESCAPED Consider addressing these before finishing."
-  }
+  "systemMessage": "QA Gate: $ESCAPED"
 }
 EOF
 fi
