@@ -1,0 +1,73 @@
+# Technical Specification: {{FEATURE_NAME}}
+
+**Author:** {{AUTHOR}}
+**Date:** {{DATE}}
+**PRD Reference:** {{PRD_LINK}}
+**Tech Stack:** {{TECH_STACK}}
+
+---
+
+## 1. Overview
+{{BRIEF_DESCRIPTION}}
+
+## 2. Architecture
+
+### System Context
+{{CONTEXT_DIAGRAM_OR_DESCRIPTION}}
+
+### Component Design
+| Component | Responsibility | Technology |
+|-----------|---------------|------------|
+| {{COMPONENT_1}} | {{RESPONSIBILITY}} | {{TECH}} |
+
+### Data Flow
+{{DATA_FLOW_DESCRIPTION}}
+
+## 3. Data Model
+
+### Entities
+```
+{{ENTITY_DEFINITIONS}}
+```
+
+### Migrations
+{{MIGRATION_STRATEGY}}
+
+## 4. API Design
+
+### Endpoints
+| Method | Path | Auth | Request | Response |
+|--------|------|------|---------|----------|
+| {{METHOD}} | {{PATH}} | {{AUTH}} | {{REQ}} | {{RES}} |
+
+### Error Codes
+| Code | Meaning | Resolution |
+|------|---------|------------|
+| {{CODE}} | {{MEANING}} | {{RESOLUTION}} |
+
+## 5. Security Considerations
+- **Authentication:** {{AUTH_MECHANISM}}
+- **Authorization:** {{AUTHZ_MODEL}}
+- **Data Protection:** {{DATA_PROTECTION}}
+- **Input Validation:** {{VALIDATION_STRATEGY}}
+
+## 6. Testing Strategy
+| Level | Scope | Tools |
+|-------|-------|-------|
+| Unit | {{UNIT_SCOPE}} | {{UNIT_TOOLS}} |
+| Integration | {{INT_SCOPE}} | {{INT_TOOLS}} |
+| E2E | {{E2E_SCOPE}} | {{E2E_TOOLS}} |
+
+## 7. Deployment Plan
+{{DEPLOYMENT_STRATEGY}}
+
+## 8. Monitoring and Observability
+- **Metrics:** {{KEY_METRICS}}
+- **Alerts:** {{ALERT_CONDITIONS}}
+- **Logging:** {{LOG_STRATEGY}}
+
+## 9. Rollback Plan
+{{ROLLBACK_STRATEGY}}
+
+## 10. Open Questions
+- [ ] {{QUESTION_1}}

@@ -1,0 +1,35 @@
+# Research Brief: {{TOPIC}}
+
+**Date:** {{DATE}}
+**Researcher:** AI Agent
+**Confidence:** High | Medium | Low
+
+---
+
+## Executive Summary
+{{2-3 sentence summary of findings}}
+
+## Key Findings
+
+### Finding 1: {{TITLE}}
+{{Detail with evidence and source}}
+
+### Finding 2: {{TITLE}}
+{{Detail with evidence and source}}
+
+## Code Examples
+
+### Example 1: {{DESCRIPTION}}
+```{{LANGUAGE}}
+{{CODE}}
+```
+
+## Recommendations
+1. {{RECOMMENDATION_1}}
+2. {{RECOMMENDATION_2}}
+
+## Caveats
+- {{CAVEAT_1}}
+
+## Sources
+- [{{SOURCE_TITLE}}]({{URL}}) - {{RELEVANCE_NOTE}}

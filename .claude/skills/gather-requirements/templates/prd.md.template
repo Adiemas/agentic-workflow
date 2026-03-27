@@ -1,0 +1,64 @@
+# Product Requirements Document: {{FEATURE_NAME}}
+
+**Author:** {{AUTHOR}}
+**Date:** {{DATE}}
+**Status:** Draft | In Review | Approved
+**Stakeholders:** {{STAKEHOLDERS}}
+
+---
+
+## 1. Problem Statement
+{{PROBLEM_DESCRIPTION}}
+
+## 2. Goals and Success Metrics
+| Goal | Metric | Target |
+|------|--------|--------|
+| {{GOAL_1}} | {{METRIC_1}} | {{TARGET_1}} |
+
+## 3. Target Users
+| Role | Description | Key Needs |
+|------|-------------|-----------|
+| {{ROLE_1}} | {{DESCRIPTION_1}} | {{NEEDS_1}} |
+
+## 4. User Stories
+
+### US-1: {{STORY_TITLE}}
+**As a** {{ROLE}}, **I want to** {{ACTION}}, **so that** {{BENEFIT}}.
+
+**Acceptance Criteria:**
+- [ ] {{CRITERION_1}}
+- [ ] {{CRITERION_2}}
+
+**Edge Cases:**
+- {{EDGE_CASE_1}}
+
+## 5. Data Model
+| Entity | Key Attributes | Relationships |
+|--------|---------------|---------------|
+| {{ENTITY_1}} | {{ATTRIBUTES}} | {{RELATIONSHIPS}} |
+
+## 6. API Design (if applicable)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| {{METHOD}} | {{ENDPOINT}} | {{DESCRIPTION}} |
+
+## 7. Non-Functional Requirements
+- **Performance:** {{PERF_REQ}}
+- **Security:** {{SECURITY_REQ}}
+- **Availability:** {{AVAILABILITY_REQ}}
+- **Scalability:** {{SCALE_REQ}}
+
+## 8. Constraints and Assumptions
+### Constraints
+- {{CONSTRAINT_1}}
+
+### Assumptions
+- {{ASSUMPTION_1}}
+
+## 9. Out of Scope
+- {{OUT_OF_SCOPE_1}}
+
+## 10. Timeline
+| Milestone | Target Date | Description |
+|-----------|-------------|-------------|
+| {{MILESTONE_1}} | {{DATE_1}} | {{DESC_1}} |

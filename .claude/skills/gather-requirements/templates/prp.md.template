@@ -1,0 +1,44 @@
+# Product Requirements Prompt: {{FEATURE_NAME}}
+
+> This document is optimized for AI agent consumption. It provides structured requirements that can be directly fed into the meta-prompter for execution plan generation.
+
+## Context
+{{CONTEXT_DESCRIPTION}}
+
+## Tech Stack
+{{TECH_STACK}}
+
+## Requirements
+
+### Must Implement
+{{#MUST_HAVE}}
+- **{{REQUIREMENT_ID}}**: {{DESCRIPTION}}
+  - Acceptance: {{ACCEPTANCE_CRITERIA}}
+  - Files: {{EXPECTED_FILES}}
+{{/MUST_HAVE}}
+
+### Should Implement
+{{#SHOULD_HAVE}}
+- **{{REQUIREMENT_ID}}**: {{DESCRIPTION}}
+  - Acceptance: {{ACCEPTANCE_CRITERIA}}
+{{/SHOULD_HAVE}}
+
+## Data Model
+```
+{{DATA_MODEL_DEFINITION}}
+```
+
+## API Contracts
+```
+{{API_CONTRACTS}}
+```
+
+## Constraints
+- {{CONSTRAINT_1}}
+
+## Testing Requirements
+- {{TEST_REQ_1}}
+
+## Agent Instructions
+Feed this PRP to the meta-prompter with:
+`/meta-plan Implement the requirements in docs/requirements/{{FILENAME}}`

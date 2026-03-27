@@ -1,0 +1,21 @@
+# Technology Comparison: {{TOPIC}}
+
+**Date:** {{DATE}}
+
+---
+
+## Options Compared
+| Criteria | {{OPTION_A}} | {{OPTION_B}} | {{OPTION_C}} |
+|----------|-------------|-------------|-------------|
+| **Maturity** | {{}} | {{}} | {{}} |
+| **Performance** | {{}} | {{}} | {{}} |
+| **Learning Curve** | {{}} | {{}} | {{}} |
+| **Community** | {{}} | {{}} | {{}} |
+| **Documentation** | {{}} | {{}} | {{}} |
+| **Integration** | {{}} | {{}} | {{}} |
+
+## Recommendation
+{{RECOMMENDATION_WITH_REASONING}}
+
+## Sources
+- [{{SOURCE}}]({{URL}})

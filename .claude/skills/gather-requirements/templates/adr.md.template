@@ -1,0 +1,29 @@
+# ADR-{{NUMBER}}: {{TITLE}}
+
+**Date:** {{DATE}}
+**Status:** Proposed | Accepted | Deprecated | Superseded by ADR-{{N}}
+**Deciders:** {{DECIDERS}}
+
+## Context
+{{CONTEXT}}
+
+## Decision
+{{DECISION}}
+
+## Consequences
+
+### Positive
+- {{POSITIVE_1}}
+
+### Negative
+- {{NEGATIVE_1}}
+
+### Neutral
+- {{NEUTRAL_1}}
+
+## Alternatives Considered
+
+### {{ALT_1_NAME}}
+- **Pros:** {{PROS}}
+- **Cons:** {{CONS}}
+- **Rejected because:** {{REASON}}
