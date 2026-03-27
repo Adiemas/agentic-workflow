@@ -1,0 +1,224 @@
+'use client';
+
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Loader2, AlertCircle } from 'lucide-react';
+
+// =============================================================================
+// INSTRUCTIONS FOR AI AGENT:
+//
+// 1. Replace {{Entity}} / {{entity}} with the entity name (e.g., "User" / "user")
+// 2. Define your Zod schema fields inside {{entity}}FormSchema
+// 3. Update the form fields in the JSX to match your schema
+// 4. Wire up onSubmit to your mutation hook (useCreate{{Entity}} / useUpdate{{Entity}})
+// 5. For edit mode: pass `defaultValues` via the `initialData` prop
+// 6. Add field-specific validation messages in the Zod schema
+// 7. For dependent fields (e.g., state depends on country), use watch() + useEffect
+//
+// FIELD TYPE REFERENCE (shadcn/ui + React Hook Form):
+//   Text input    -> FormField + Input
+//   Long text     -> FormField + Textarea
+//   Select/enum   -> FormField + Select
+//   Checkbox      -> FormField + Checkbox
+//   Date picker   -> FormField + Popover + Calendar
+//   File upload   -> FormField + Input type="file"
+//   Switch/toggle -> FormField + Switch
+// =============================================================================
+
+// -- Validation Schema --------------------------------------------------------
+
+const {{entity}}FormSchema = z.object({
+  // TODO: Define your fields. Examples:
+  //
+  // name: z.string().min(1, 'Name is required').max(100, 'Name must be 100 characters or fewer'),
+  // email: z.string().email('Please enter a valid email address'),
+  // description: z.string().max(500, 'Description must be 500 characters or fewer').optional(),
+  // status: z.enum(['active', 'inactive', 'pending'], {
+  //   required_error: 'Please select a status',
+  // }),
+  // amount: z.coerce.number().positive('Amount must be positive'),
+  // startDate: z.coerce.date({ required_error: 'Start date is required' }),
+  // isPublic: z.boolean().default(false),
+});
+
+type {{Entity}}FormValues = z.infer<typeof {{entity}}FormSchema>;
+
+// -- Component ----------------------------------------------------------------
+
+interface {{Entity}}FormProps {
+  /** Pre-fill form for editing. Omit for create mode. */
+  initialData?: Partial<{{Entity}}FormValues>;
+  /** Called with validated data on successful submission. */
+  onSubmit: (data: {{Entity}}FormValues) => Promise<void>;
+  /** Called when the user cancels. */
+  onCancel?: () => void;
+  /** Override the submit button label. Defaults to "Save" or "Create". */
+  submitLabel?: string;
+}
+
+export function {{Entity}}Form({
+  initialData,
+  onSubmit,
+  onCancel,
+  submitLabel,
+}: {{Entity}}FormProps) {
+  const isEditMode = initialData !== undefined;
+
+  const form = useForm<{{Entity}}FormValues>({
+    resolver: zodResolver({{entity}}FormSchema),
+    defaultValues: {
+      // TODO: Set sensible defaults for create mode
+      // name: '',
+      // email: '',
+      // status: 'active',
+      ...initialData,
+    },
+    mode: 'onBlur', // Validate on blur -- not on every keystroke
+  });
+
+  const {
+    handleSubmit,
+    formState: { isSubmitting, errors },
+    setError,
+  } = form;
+
+  async function handleFormSubmit(data: {{Entity}}FormValues) {
+    try {
+      await onSubmit(data);
+    } catch (error) {
+      // Surface server-side validation errors in the form
+      if (error instanceof Error) {
+        setError('root', { message: error.message });
+      } else {
+        setError('root', { message: 'An unexpected error occurred. Please try again.' });
+      }
+    }
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
+        <Card>
+          <CardHeader>
+            <CardTitle>{isEditMode ? 'Edit' : 'Create'} {{Entity}}</CardTitle>
+            <CardDescription>
+              {isEditMode
+                ? 'Update the {{entity}} details below.'
+                : 'Fill out the form to create a new {{entity}}.'}
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="space-y-6">
+            {/* Server / root-level error */}
+            {errors.root && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{errors.root.message}</AlertDescription>
+              </Alert>
+            )}
+
+            {/* -----------------------------------------------------------
+                TODO: Add your form fields below. Examples:
+
+                Text Input:
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Enter name" {...field} />
+                      </FormControl>
+                      <FormDescription>The display name for this {{entity}}.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                Textarea:
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Optional description" rows={4} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                Select:
+                <FormField
+                  control={form.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Status</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a status" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="active">Active</SelectItem>
+                          <SelectItem value="inactive">Inactive</SelectItem>
+                          <SelectItem value="pending">Pending</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+            ----------------------------------------------------------- */}
+          </CardContent>
+
+          <CardFooter className="flex justify-end gap-3 border-t pt-6">
+            {onCancel && (
+              <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
+                Cancel
+              </Button>
+            )}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {submitLabel ?? (isEditMode ? 'Save Changes' : 'Create {{Entity}}')}
+            </Button>
+          </CardFooter>
+        </Card>
+      </form>
+    </Form>
+  );
+}
