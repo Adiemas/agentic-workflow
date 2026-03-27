@@ -1,0 +1,48 @@
+# Environment
+.env
+.env.local
+.env*.local
+*.local.json
+
+# Node
+node_modules/
+dist/
+.turbo/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+
+# Docker
+docker/*/data/
+
+# Logs
+logging/agent-runs/*.log
+logging/agent-runs/*.jsonl
+
+# IDE
+.vs/
+.vscode/settings.json
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Agent memory local
+.claude/agent-memory-local/
+
+# Blender temp & generated STL
+scripts/blender/*.blend1
+scripts/blender/tmp/
+*.stl.tmp
+output/stl/*.stl
