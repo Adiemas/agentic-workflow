@@ -1,0 +1,44 @@
+using Xunit;
+using Moq;
+
+namespace {{Namespace}}.Tests;
+
+public class {{Name}}ServiceTests
+{
+    private readonly Mock<I{{Name}}Repository> _mockRepo = new();
+    private readonly Mock<ILogger<{{Name}}Service>> _mockLogger = new();
+    private readonly {{Name}}Service _sut;
+
+    public {{Name}}ServiceTests()
+    {
+        _sut = new {{Name}}Service(_mockRepo.Object, _mockLogger.Object);
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_WithValidId_Returns{{Name}}()
+    {
+        // Arrange
+        var expected = new {{Name}}Entity { Id = 1, /* ... */ };
+        _mockRepo.Setup(r => r.GetByIdAsync(1, default)).ReturnsAsync(expected);
+
+        // Act
+        var result = await _sut.GetByIdAsync(1);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(expected.Id, result.Id);
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_WithInvalidId_ReturnsNull()
+    {
+        // Arrange
+        _mockRepo.Setup(r => r.GetByIdAsync(999, default)).ReturnsAsync(({{Name}}Entity?)null);
+
+        // Act
+        var result = await _sut.GetByIdAsync(999);
+
+        // Assert
+        Assert.Null(result);
+    }
+}

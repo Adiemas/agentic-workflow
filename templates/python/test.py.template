@@ -1,0 +1,38 @@
+"""Tests for {{Name}} service."""
+import pytest
+from app.services.{{name}} import {{Name}}Service
+
+
+@pytest.fixture
+def service(db_session):
+    return {{Name}}Service(session=db_session)
+
+
+class TestGet{{Name}}:
+    async def test_returns_{{name}}_when_exists(self, service, {{name}}_factory):
+        # Arrange
+        {{name}} = await {{name}}_factory()
+
+        # Act
+        result = await service.get({{name}}.id)
+
+        # Assert
+        assert result is not None
+        assert result.id == {{name}}.id
+
+    async def test_returns_none_when_not_found(self, service):
+        result = await service.get(99999)
+        assert result is None
+
+
+class TestCreate{{Name}}:
+    async def test_creates_{{name}}_with_valid_data(self, service):
+        # Arrange
+        data = {{Name}}Create(name="Test {{Name}}")
+
+        # Act
+        result = await service.create(data)
+
+        # Assert
+        assert result.id is not None
+        assert result.name == "Test {{Name}}"

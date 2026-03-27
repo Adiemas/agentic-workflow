@@ -1,0 +1,39 @@
+"""{{Name}} API router."""
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from app.dependencies import get_{{name}}_service
+from app.schemas.{{name}} import {{Name}}Create, {{Name}}Response, {{Name}}Update
+from app.services.{{name}} import {{Name}}Service
+
+router = APIRouter(prefix="/api/v1/{{name}}s", tags=["{{name}}s"])
+
+
+@router.get("/", response_model=list[{{Name}}Response])
+async def list_{{name}}s(
+    skip: int = 0,
+    limit: int = 50,
+    service: {{Name}}Service = Depends(get_{{name}}_service),
+) -> list[{{Name}}Response]:
+    """List all {{name}}s with pagination."""
+    return await service.list(skip=skip, limit=limit)
+
+
+@router.get("/{{{name}}_id}", response_model={{Name}}Response)
+async def get_{{name}}(
+    {{name}}_id: int,
+    service: {{Name}}Service = Depends(get_{{name}}_service),
+) -> {{Name}}Response:
+    """Get a {{name}} by ID."""
+    result = await service.get({{name}}_id)
+    if not result:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    return result
+
+
+@router.post("/", response_model={{Name}}Response, status_code=status.HTTP_201_CREATED)
+async def create_{{name}}(
+    data: {{Name}}Create,
+    service: {{Name}}Service = Depends(get_{{name}}_service),
+) -> {{Name}}Response:
+    """Create a new {{name}}."""
+    return await service.create(data)
