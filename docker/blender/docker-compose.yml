@@ -1,0 +1,9 @@
+services:
+  blender:
+    build:
+      context: ../../
+      dockerfile: docker/blender/Dockerfile
+    volumes:
+      - ../../scripts/blender:/workspace/scripts
+      - ../../output/stl:/workspace/output
+    working_dir: /workspace
