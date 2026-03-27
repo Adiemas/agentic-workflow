@@ -2,7 +2,7 @@
 # scripts/validate-all.sh
 # Validates the entire agentic workflow setup
 
-set -euo pipefail
+set -uo pipefail
 
 PASS=0
 FAIL=0
@@ -55,7 +55,7 @@ done
 echo ""
 echo "--- Agent Definitions ---"
 for agent in .claude/agents/*.md; do
-  check "Has frontmatter: $agent" "head -1 $agent | grep -q '---'"
+  check "Has frontmatter: $agent" "head -1 $agent | grep -q -- '---'"
   check "Has name field: $agent" "grep -q '^name:' $agent"
   check "Has description: $agent" "grep -q '^description:' $agent"
 done
