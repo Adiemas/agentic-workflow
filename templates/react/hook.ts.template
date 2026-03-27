@@ -1,0 +1,47 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
+interface {{Name}} {
+  id: string;
+  // Add fields
+}
+
+const {{NAME}}_QUERY_KEY = ['{{name}}s'] as const;
+
+export function use{{Name}}s() {
+  return useQuery({
+    queryKey: {{NAME}}_QUERY_KEY,
+    queryFn: async (): Promise<{{Name}}[]> => {
+      const res = await fetch('/api/{{name}}s');
+      if (!res.ok) throw new Error('Failed to fetch {{name}}s');
+      return res.json();
+    },
+  });
+}
+
+export function use{{Name}}(id: string) {
+  return useQuery({
+    queryKey: [...{{NAME}}_QUERY_KEY, id],
+    queryFn: async (): Promise<{{Name}}> => {
+      const res = await fetch(`/api/{{name}}s/${id}`);
+      if (!res.ok) throw new Error('Failed to fetch {{name}}');
+      return res.json();
+    },
+    enabled: !!id,
+  });
+}
+
+export function useCreate{{Name}}() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: Omit<{{Name}}, 'id'>): Promise<{{Name}}> => {
+      const res = await fetch('/api/{{name}}s', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error('Failed to create {{name}}');
+      return res.json();
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: {{NAME}}_QUERY_KEY }),
+  });
+}

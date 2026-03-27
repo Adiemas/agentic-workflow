@@ -1,0 +1,32 @@
+import { Suspense } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+
+function {{Name}}PageContent() {
+  // const { data, isLoading, error } = use{{Name}}s();
+
+  return (
+    <div className="container mx-auto py-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold">{{Name}}s</h1>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>All {{Name}}s</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {/* Content */}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export default function {{Name}}Page() {
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+      <{{Name}}PageContent />
+    </Suspense>
+  );
+}

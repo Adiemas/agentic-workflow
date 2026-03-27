@@ -1,0 +1,54 @@
+namespace {{Namespace}}.Repositories;
+
+public interface I{{Name}}Repository
+{
+    Task<IEnumerable<{{Name}}Entity>> GetAllAsync(int skip, int take, CancellationToken ct = default);
+    Task<{{Name}}Entity?> GetByIdAsync(int id, CancellationToken ct = default);
+    Task AddAsync({{Name}}Entity entity, CancellationToken ct = default);
+    Task UpdateAsync({{Name}}Entity entity, CancellationToken ct = default);
+    Task DeleteAsync(int id, CancellationToken ct = default);
+}
+
+public class {{Name}}Repository(
+    AppDbContext context,
+    ILogger<{{Name}}Repository> logger) : I{{Name}}Repository
+{
+    public async Task<IEnumerable<{{Name}}Entity>> GetAllAsync(int skip, int take, CancellationToken ct = default)
+    {
+        return await context.{{Name}}s
+            .AsNoTracking()
+            .OrderBy(e => e.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(ct);
+    }
+
+    public async Task<{{Name}}Entity?> GetByIdAsync(int id, CancellationToken ct = default)
+    {
+        return await context.{{Name}}s
+            .AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == id, ct);
+    }
+
+    public async Task AddAsync({{Name}}Entity entity, CancellationToken ct = default)
+    {
+        await context.{{Name}}s.AddAsync(entity, ct);
+        await context.SaveChangesAsync(ct);
+    }
+
+    public async Task UpdateAsync({{Name}}Entity entity, CancellationToken ct = default)
+    {
+        context.{{Name}}s.Update(entity);
+        await context.SaveChangesAsync(ct);
+    }
+
+    public async Task DeleteAsync(int id, CancellationToken ct = default)
+    {
+        var entity = await context.{{Name}}s.FindAsync([id], ct);
+        if (entity is not null)
+        {
+            context.{{Name}}s.Remove(entity);
+            await context.SaveChangesAsync(ct);
+        }
+    }
+}

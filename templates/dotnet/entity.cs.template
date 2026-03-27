@@ -1,0 +1,18 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace {{Namespace}}.Entities;
+
+public class {{Name}}Entity
+{
+    public int Id { get; set; }
+
+    [Required]
+    [MaxLength(200)]
+    public required string Name { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public DateTime? UpdatedAt { get; set; }
+
+    public bool IsDeleted { get; set; } = false;
+}

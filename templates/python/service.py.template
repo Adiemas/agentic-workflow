@@ -1,0 +1,43 @@
+"""{{Name}} service layer."""
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+
+from app.models.{{name}} import {{Name}}
+from app.schemas.{{name}} import {{Name}}Create, {{Name}}Update
+
+
+class {{Name}}Service:
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def list(self, skip: int = 0, limit: int = 50) -> list[{{Name}}]:
+        result = await self.session.execute(
+            select({{Name}}).offset(skip).limit(limit)
+        )
+        return list(result.scalars().all())
+
+    async def get(self, {{name}}_id: int) -> {{Name}} | None:
+        return await self.session.get({{Name}}, {{name}}_id)
+
+    async def create(self, data: {{Name}}Create) -> {{Name}}:
+        entity = {{Name}}(**data.model_dump())
+        self.session.add(entity)
+        await self.session.flush()
+        return entity
+
+    async def update(self, {{name}}_id: int, data: {{Name}}Update) -> {{Name}} | None:
+        entity = await self.get({{name}}_id)
+        if not entity:
+            return None
+        for key, value in data.model_dump(exclude_unset=True).items():
+            setattr(entity, key, value)
+        await self.session.flush()
+        return entity
+
+    async def delete(self, {{name}}_id: int) -> bool:
+        entity = await self.get({{name}}_id)
+        if not entity:
+            return False
+        await self.session.delete(entity)
+        await self.session.flush()
+        return True

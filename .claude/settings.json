@@ -69,6 +69,27 @@
             "async": true
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash hooks/post-tool-use/validate-output.sh",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash hooks/subagent-start/inject-context.sh",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionStart": [
