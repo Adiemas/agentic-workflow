@@ -10,8 +10,8 @@
     "lint": "eslint src/",
     "typecheck": "tsc --noEmit",
     "orchestrate": "tsx src/orchestrator.ts",
-    "research": "tsx src/workflows/research-workflow.ts",
-    "review": "tsx src/workflows/review-workflow.ts"
+    "research": "tsx workflows/research-workflow.ts",
+    "review": "tsx workflows/review-workflow.ts"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.2.0",

@@ -15,6 +15,7 @@ Agents are invoked automatically by skills/orchestration or explicitly via `Agen
 | security-scanner | sonnet | Read, Grep, Glob, Bash | Vulnerability scanning — OWASP Top 10, secrets exposure, injection risks |
 | meta-prompter | opus | Read, Grep, Glob, Bash | Prompt generation and multi-agent workflow orchestration |
 | qa-orchestrator | sonnet | Read, Grep, Glob, Bash, Agent | QA pipeline coordination — delegates to reviewer, scanner, test-runner |
+| requirements-analyst | sonnet | Read, Grep, Glob, Bash, WebSearch | Recursive requirements gathering, PRD/tech spec generation |
 
 ## Tech-Stack Agents
 
