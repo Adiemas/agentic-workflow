@@ -1,0 +1,169 @@
+using Microsoft.EntityFrameworkCore;
+using {{Namespace}}.Entities;
+
+namespace {{Namespace}}.Data;
+
+/// <summary>
+/// Application database context. Register all entities here and configure
+/// relationships in per-entity IEntityTypeConfiguration classes.
+/// </summary>
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    // ──────────────────────────────────────────────
+    // DbSet registrations (add one per entity)
+    // ──────────────────────────────────────────────
+    public DbSet<{{Name}}Entity> {{Name}}s => Set<{{Name}}Entity>();
+
+    // ──────────────────────────────────────────────
+    // Model configuration
+    // ──────────────────────────────────────────────
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Apply all IEntityTypeConfiguration classes from this assembly
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        // Global query filter: exclude soft-deleted records by default
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            if (typeof(ISoftDeletable).IsAssignableFrom(entityType.ClrType))
+            {
+                modelBuilder.Entity(entityType.ClrType)
+                    .HasQueryFilter(
+                        BuildSoftDeleteFilter(entityType.ClrType));
+            }
+        }
+    }
+
+    // ──────────────────────────────────────────────
+    // Automatic audit timestamps on SaveChanges
+    // ──────────────────────────────────────────────
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        ApplyAuditTimestamps();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        ApplyAuditTimestamps();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void ApplyAuditTimestamps()
+    {
+        var utcNow = DateTime.UtcNow;
+
+        foreach (var entry in ChangeTracker.Entries<IAuditable>())
+        {
+            switch (entry.State)
+            {
+                case EntityState.Added:
+                    entry.Entity.CreatedAt = utcNow;
+                    entry.Entity.UpdatedAt = utcNow;
+                    break;
+                case EntityState.Modified:
+                    entry.Entity.UpdatedAt = utcNow;
+                    // Prevent overwriting CreatedAt on update
+                    entry.Property(nameof(IAuditable.CreatedAt)).IsModified = false;
+                    break;
+            }
+        }
+    }
+
+    // ──────────────────────────────────────────────
+    // Soft-delete filter builder
+    // ──────────────────────────────────────────────
+    private static System.Linq.Expressions.LambdaExpression BuildSoftDeleteFilter(Type entityType)
+    {
+        // Builds: (Entity e) => !e.IsDeleted
+        var parameter = System.Linq.Expressions.Expression.Parameter(entityType, "e");
+        var property = System.Linq.Expressions.Expression.Property(parameter, nameof(ISoftDeletable.IsDeleted));
+        var condition = System.Linq.Expressions.Expression.Equal(
+            property,
+            System.Linq.Expressions.Expression.Constant(false));
+        return System.Linq.Expressions.Expression.Lambda(condition, parameter);
+    }
+}
+
+// ──────────────────────────────────────────────
+// Marker interfaces for automatic behavior
+// ──────────────────────────────────────────────
+
+/// <summary>
+/// Implement on entities that have CreatedAt/UpdatedAt audit columns.
+/// The DbContext will set these automatically on SaveChanges.
+/// </summary>
+public interface IAuditable
+{
+    DateTime CreatedAt { get; set; }
+    DateTime? UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Implement on entities that use soft deletes.
+/// A global query filter will automatically exclude IsDeleted=true rows.
+/// Use <c>.IgnoreQueryFilters()</c> to include deleted records when needed.
+/// </summary>
+public interface ISoftDeletable
+{
+    bool IsDeleted { get; set; }
+}
+
+// ──────────────────────────────────────────────
+// Example entity type configuration (one file per entity)
+// ──────────────────────────────────────────────
+// File: Data/Configurations/{{Name}}EntityConfiguration.cs
+
+/*
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace {{Namespace}}.Data.Configurations;
+
+public class {{Name}}EntityConfiguration : IEntityTypeConfiguration<{{Name}}Entity>
+{
+    public void Configure(EntityTypeBuilder<{{Name}}Entity> builder)
+    {
+        builder.ToTable("{{Name}}s");
+
+        builder.HasKey(e => e.Id);
+
+        builder.Property(e => e.Name)
+            .IsRequired()
+            .HasMaxLength(200);
+
+        builder.Property(e => e.CreatedAt)
+            .IsRequired()
+            .HasDefaultValueSql("GETUTCDATE()");
+
+        builder.HasIndex(e => e.Name)
+            .HasDatabaseName("IX_{{Name}}s_Name");
+
+        // Example relationship:
+        // builder.HasMany(e => e.Orders)
+        //     .WithOne(o => o.User)
+        //     .HasForeignKey(o => o.UserId)
+        //     .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+*/
+
+// ──────────────────────────────────────────────
+// DI registration (add to InfrastructureServiceExtensions.cs)
+// ──────────────────────────────────────────────
+// builder.Services.AddDbContext<AppDbContext>(options =>
+//     options.UseSqlServer(
+//         configuration.GetConnectionString("Default"),
+//         sqlOptions =>
+//         {
+//             sqlOptions.CommandTimeout(30);
+//             sqlOptions.EnableRetryOnFailure(
+//                 maxRetryCount: 3,
+//                 maxRetryDelay: TimeSpan.FromSeconds(5),
+//                 errorNumbersToAdd: null);
+//             sqlOptions.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+//         }));

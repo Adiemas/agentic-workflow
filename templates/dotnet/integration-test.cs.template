@@ -1,0 +1,282 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using {{Namespace}}.Data;
+using {{Namespace}}.Entities;
+
+namespace {{Namespace}}.Tests.Integration;
+
+/// <summary>
+/// Integration tests for the {{Name}} API endpoints using WebApplicationFactory.
+/// These tests exercise the full HTTP pipeline (routing, model binding, validation,
+/// service logic, and database access) against an in-memory database.
+///
+/// For tests requiring a real SQL Server instance, see the Testcontainers variant
+/// in the commented section at the bottom of this file.
+/// </summary>
+public class {{Name}}ApiTests : IClassFixture<{{Name}}ApiTests.CustomWebApplicationFactory>, IAsyncLifetime
+{
+    private readonly HttpClient _client;
+    private readonly CustomWebApplicationFactory _factory;
+
+    public {{Name}}ApiTests(CustomWebApplicationFactory factory)
+    {
+        _factory = factory;
+        _client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+    }
+
+    // ──────────────────────────────────────────────
+    // Setup / Teardown
+    // ──────────────────────────────────────────────
+
+    public async Task InitializeAsync()
+    {
+        // Seed test data before each test class runs
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.EnsureCreatedAsync();
+
+        db.{{Name}}s.AddRange(
+            new {{Name}}Entity { Id = 1, Name = "Test Item 1", CreatedAt = DateTime.UtcNow },
+            new {{Name}}Entity { Id = 2, Name = "Test Item 2", CreatedAt = DateTime.UtcNow },
+            new {{Name}}Entity { Id = 3, Name = "Archived Item", CreatedAt = DateTime.UtcNow, IsDeleted = true }
+        );
+        await db.SaveChangesAsync();
+    }
+
+    public async Task DisposeAsync()
+    {
+        // Clean up after each test class
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.EnsureDeletedAsync();
+    }
+
+    // ──────────────────────────────────────────────
+    // GET /api/v1/{{RouteName}}
+    // ──────────────────────────────────────────────
+
+    [Fact]
+    public async Task GetAll_ReturnsOkWithItems()
+    {
+        // Act
+        var response = await _client.GetAsync("/api/v1/{{RouteName}}");
+
+        // Assert
+        response.EnsureSuccessStatusCode();
+        var items = await response.Content.ReadFromJsonAsync<List<{{Name}}Response>>();
+        Assert.NotNull(items);
+        Assert.Equal(2, items.Count); // Soft-deleted item excluded by query filter
+    }
+
+    [Fact]
+    public async Task GetAll_WithPagination_ReturnsRequestedPage()
+    {
+        // Act
+        var response = await _client.GetAsync("/api/v1/{{RouteName}}?skip=0&take=1");
+
+        // Assert
+        response.EnsureSuccessStatusCode();
+        var items = await response.Content.ReadFromJsonAsync<List<{{Name}}Response>>();
+        Assert.NotNull(items);
+        Assert.Single(items);
+    }
+
+    // ──────────────────────────────────────────────
+    // GET /api/v1/{{RouteName}}/{id}
+    // ──────────────────────────────────────────────
+
+    [Fact]
+    public async Task GetById_WithValidId_ReturnsOk()
+    {
+        // Act
+        var response = await _client.GetAsync("/api/v1/{{RouteName}}/1");
+
+        // Assert
+        response.EnsureSuccessStatusCode();
+        var item = await response.Content.ReadFromJsonAsync<{{Name}}Response>();
+        Assert.NotNull(item);
+        Assert.Equal(1, item.Id);
+        Assert.Equal("Test Item 1", item.Name);
+    }
+
+    [Fact]
+    public async Task GetById_WithInvalidId_ReturnsNotFound()
+    {
+        // Act
+        var response = await _client.GetAsync("/api/v1/{{RouteName}}/999");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetById_WithSoftDeletedId_ReturnsNotFound()
+    {
+        // Item 3 is soft-deleted; global query filter should exclude it
+        // Act
+        var response = await _client.GetAsync("/api/v1/{{RouteName}}/3");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    // ──────────────────────────────────────────────
+    // POST /api/v1/{{RouteName}}
+    // ──────────────────────────────────────────────
+
+    [Fact]
+    public async Task Create_WithValidRequest_ReturnsCreated()
+    {
+        // Arrange
+        var request = new Create{{Name}}Request { Name = "New Item" };
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/api/v1/{{RouteName}}", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var item = await response.Content.ReadFromJsonAsync<{{Name}}Response>();
+        Assert.NotNull(item);
+        Assert.Equal("New Item", item.Name);
+        Assert.True(item.Id > 0);
+
+        // Verify Location header points to the new resource
+        Assert.NotNull(response.Headers.Location);
+        Assert.Contains($"/api/v1/{{RouteName}}/{item.Id}", response.Headers.Location.ToString());
+    }
+
+    [Fact]
+    public async Task Create_WithEmptyName_ReturnsBadRequest()
+    {
+        // Arrange
+        var request = new Create{{Name}}Request { Name = "" };
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/api/v1/{{RouteName}}", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_WithNullBody_ReturnsBadRequest()
+    {
+        // Act
+        var response = await _client.PostAsJsonAsync<Create{{Name}}Request?>(
+            "/api/v1/{{RouteName}}", null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    // ──────────────────────────────────────────────
+    // Health check smoke test
+    // ──────────────────────────────────────────────
+
+    [Fact]
+    public async Task HealthCheck_Live_ReturnsHealthy()
+    {
+        var response = await _client.GetAsync("/health/live");
+        response.EnsureSuccessStatusCode();
+    }
+
+    // ──────────────────────────────────────────────
+    // Custom WebApplicationFactory
+    //
+    // Replaces the real SQL Server with an in-memory database
+    // so integration tests run fast with no external dependencies.
+    // ──────────────────────────────────────────────
+
+    public class CustomWebApplicationFactory : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.UseEnvironment("Testing");
+
+            builder.ConfigureServices(services =>
+            {
+                // Remove the real DbContext registration
+                var descriptor = services.SingleOrDefault(
+                    d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
+                if (descriptor is not null)
+                    services.Remove(descriptor);
+
+                // Replace with in-memory database for fast, isolated tests
+                services.AddDbContext<AppDbContext>(options =>
+                {
+                    options.UseInMemoryDatabase($"TestDb_{Guid.NewGuid()}");
+                });
+            });
+        }
+    }
+}
+
+// ──────────────────────────────────────────────
+// TESTCONTAINERS VARIANT
+//
+// Use this when you need to test against a real SQL Server instance
+// (e.g., testing stored procedures, complex queries, or migration behavior).
+//
+// NuGet: Testcontainers.MsSql
+// ──────────────────────────────────────────────
+
+/*
+using Testcontainers.MsSql;
+
+public class {{Name}}SqlServerTests : IAsyncLifetime
+{
+    private readonly MsSqlContainer _sqlContainer = new MsSqlBuilder()
+        .WithImage("mcr.microsoft.com/mssql/server:2022-latest")
+        .Build();
+
+    private HttpClient _client = default!;
+    private WebApplicationFactory<Program> _factory = default!;
+
+    public async Task InitializeAsync()
+    {
+        await _sqlContainer.StartAsync();
+
+        _factory = new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(builder =>
+            {
+                builder.ConfigureServices(services =>
+                {
+                    var descriptor = services.SingleOrDefault(
+                        d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
+                    if (descriptor is not null)
+                        services.Remove(descriptor);
+
+                    services.AddDbContext<AppDbContext>(options =>
+                        options.UseSqlServer(_sqlContainer.GetConnectionString()));
+                });
+            });
+
+        _client = _factory.CreateClient();
+
+        // Apply migrations against the real SQL Server container
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.MigrateAsync();
+    }
+
+    public async Task DisposeAsync()
+    {
+        _client.Dispose();
+        await _factory.DisposeAsync();
+        await _sqlContainer.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task GetAll_OnRealSqlServer_ReturnsOk()
+    {
+        var response = await _client.GetAsync("/api/v1/{{RouteName}}");
+        response.EnsureSuccessStatusCode();
+    }
+}
+*/

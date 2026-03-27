@@ -1,0 +1,127 @@
+using Microsoft.EntityFrameworkCore;
+using Serilog;
+using {{Namespace}}.Data;
+using {{Namespace}}.Extensions;
+
+// ──────────────────────────────────────────────
+// Bootstrap Serilog early so startup errors are captured
+// ──────────────────────────────────────────────
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
+
+try
+{
+    var builder = WebApplication.CreateBuilder(args);
+
+    // ──────────────────────────────────────────────
+    // Serilog (replaces default logging)
+    // ──────────────────────────────────────────────
+    builder.Host.UseSerilog((context, services, configuration) => configuration
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext()
+        .Enrich.WithMachineName()
+        .Enrich.WithProperty("Application", "{{Namespace}}"));
+
+    // ──────────────────────────────────────────────
+    // Service Registration (via extension methods)
+    // ──────────────────────────────────────────────
+    builder.Services.AddApplicationServices();
+    builder.Services.AddInfrastructureServices(builder.Configuration);
+    builder.Services.AddApiServices();
+
+    // Validate DI container at startup
+    builder.Host.UseDefaultServiceProvider(options =>
+    {
+        options.ValidateScopes = true;
+        options.ValidateOnBuild = true;
+    });
+
+    var app = builder.Build();
+
+    // ──────────────────────────────────────────────
+    // Middleware Pipeline (ORDER MATTERS - see rules/dotnet/program-cs-patterns.md)
+    // ──────────────────────────────────────────────
+
+    // 1. Exception handling (outermost)
+    app.UseExceptionHandler("/error");
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseHsts();
+    }
+
+    // 2. HTTPS + static files
+    app.UseHttpsRedirection();
+    app.UseStaticFiles();
+
+    // 3. Request logging (after static files to avoid noise)
+    app.UseSerilogRequestLogging(options =>
+    {
+        options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+        {
+            diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value ?? string.Empty);
+            diagnosticContext.Set("UserAgent", httpContext.Request.Headers.UserAgent.ToString());
+        };
+    });
+
+    // 4. Routing
+    app.UseRouting();
+
+    // 5. CORS (between routing and auth)
+    app.UseCors("DefaultPolicy");
+
+    // 6. Auth
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    // 7. Health checks
+    app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("live")
+    });
+    app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("ready")
+    });
+
+    // 8. Swagger (development only)
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI(options =>
+        {
+            options.SwaggerEndpoint("/swagger/v1/swagger.json", "{{Namespace}} API v1");
+            options.RoutePrefix = string.Empty; // Serve Swagger UI at root
+        });
+    }
+
+    // 9. Endpoints
+    app.MapControllers();
+
+    // ──────────────────────────────────────────────
+    // Apply pending migrations in development
+    // ──────────────────────────────────────────────
+    if (app.Environment.IsDevelopment())
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.MigrateAsync();
+    }
+
+    Log.Information("Starting {{Namespace}}");
+    await app.RunAsync();
+}
+catch (Exception ex) when (ex is not HostAbortedException)
+{
+    Log.Fatal(ex, "Application terminated unexpectedly");
+}
+finally
+{
+    Log.CloseAndFlush();
+}
+
+// ──────────────────────────────────────────────
+// Required for WebApplicationFactory integration tests
+// ──────────────────────────────────────────────
+public partial class Program;
