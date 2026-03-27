@@ -30,7 +30,7 @@ Available agents: researcher, code-reviewer, test-runner, architect, debugger,
 Detected tech stacks: ${STACKS:-none}
 
 Use /research for deep topic research
-Use /scaffold-dotnet or /scaffold-python to create new projects
+Use /scaffold-dotnet-feature or /scaffold-python to create new projects
 Use /validate-code to run the full validation pipeline
 Use /design-miniature to start a Blender miniature workflow
 EOF

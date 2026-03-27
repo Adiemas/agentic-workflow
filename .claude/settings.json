@@ -2,6 +2,8 @@
   "permissions": {
     "allow": [
       "Read",
+      "Write",
+      "Edit",
       "Glob",
       "Grep",
       "Bash(git *)",
@@ -27,7 +29,19 @@
       "Agent(test-runner)",
       "Agent(debugger)",
       "Agent(docker-ops)",
-      "Agent(git-ops)"
+      "Agent(git-ops)",
+      "Agent(qa-orchestrator)",
+      "Agent(meta-prompter)",
+      "Agent(architect)",
+      "Agent(security-scanner)",
+      "Agent(requirements-analyst)",
+      "Agent(dotnet-developer)",
+      "Agent(python-developer)",
+      "Agent(react-developer)",
+      "Agent(sql-specialist)",
+      "Agent(blender-designer)",
+      "Agent(stl-validator)",
+      "Agent(doc-writer)"
     ],
     "deny": [
       "Bash(rm -rf *)",
