@@ -15,6 +15,7 @@
       "Bash(docker *)",
       "Bash(docker compose *)",
       "Bash(pytest *)",
+      "Bash(az *)",
       "Bash(blender *)",
       "Bash(cat *)",
       "Bash(ls *)",

@@ -30,6 +30,28 @@
       "type": "stdio",
       "command": "npx",
       "args": ["-y", "@playwright/mcp@latest"]
+    },
+    "azure-devops": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@azure-devops/mcp", "${ADO_ORG_NAME}", "-d", "core", "work-items", "repositories", "pipelines", "wiki"]
+    },
+    "obsidian": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "obsidian-mcp-server"],
+      "env": {
+        "OBSIDIAN_API_KEY": "${OBSIDIAN_API_KEY}",
+        "OBSIDIAN_PROTOCOL": "https",
+        "OBSIDIAN_HOST": "127.0.0.1",
+        "OBSIDIAN_PORT": "27124",
+        "VERIFY_SSL": "false"
+      }
+    },
+    "notebooklm": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "notebooklm-mcp@latest"]
     }
   }
 }
